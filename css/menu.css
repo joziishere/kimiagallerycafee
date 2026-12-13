@@ -1,0 +1,413 @@
+/* Menu page: loads AFTER index.css and reuses its colours, glass, background and hamburger */
+
+html { scroll-behavior: smooth; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Logo lockup ---------- */
+.menu-head {
+  display: flex;
+  justify-content: center;
+  padding: calc(5rem + env(safe-area-inset-top, 0px)) 1.25rem 0;
+}
+.logo-box {
+  display: inline-flex;
+  border-radius: 50%;
+  text-decoration: none;
+  color: var(--ink);
+}
+.logo-box img {
+  display: block;
+  width: clamp(104px, 21vw, 136px);
+  height: auto;
+  filter:
+    drop-shadow(0 14px 30px rgba(0, 0, 0, .55))
+    drop-shadow(0 0 24px rgba(207, 169, 107, .16));
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), filter .45s ease;
+}
+.logo-box:hover img {
+  transform: scale(1.04);
+  filter:
+    drop-shadow(0 16px 34px rgba(0, 0, 0, .6))
+    drop-shadow(0 0 30px rgba(207, 169, 107, .28));
+}
+.logo-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+
+/* ---------- Section nav under the logo ---------- */
+.section-nav {
+  display: flex;
+  justify-content: center;
+  padding-inline: 1.25rem;
+  margin: clamp(1.6rem, 4.5vw, 2.4rem) auto 0;
+}
+
+.nav-shell {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  max-width: min(100%, 980px);
+  padding: .45rem .5rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(160deg, rgba(242, 237, 227, .09), rgba(242, 237, 227, .02));
+  box-shadow:
+    0 18px 44px -24px rgba(0, 0, 0, .8),
+    inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: .1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nav-list::-webkit-scrollbar { display: none; }
+.nav-list li { flex: 0 0 auto; scroll-snap-align: center; }
+.nav-list.is-grabbing { cursor: grabbing; scroll-snap-type: none; } /* no snapping while panning */
+.nav-list .nav-pill { cursor: grab; }
+.nav-list.is-grabbing .nav-pill { cursor: grabbing; }
+
+.nav-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45rem;
+  padding: .62rem .85rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .3s, background .3s, box-shadow .3s, transform .3s;
+}
+/* gold underline that sweeps out from the centre on hover / active */
+.nav-pill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  right: 50%;
+  bottom: .26rem;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transition: left .38s cubic-bezier(.2, .7, .2, 1),
+              right .38s cubic-bezier(.2, .7, .2, 1),
+              opacity .3s;
+}
+.nav-num {
+  font-family: var(--font-body);
+  font-size: .55rem;
+  font-weight: 500;
+  letter-spacing: .18em;
+  color: var(--accent);
+  opacity: .65;
+  transition: opacity .3s, color .3s;
+}
+.nav-text {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: .02em;
+}
+.nav-pill:hover,
+.nav-pill:focus-visible {
+  color: var(--ink);
+  background: rgba(207, 169, 107, .09);
+  outline: none;
+  transform: translateY(-1px);
+}
+.nav-pill:hover::after,
+.nav-pill:focus-visible::after,
+.nav-pill[aria-current="true"]::after {
+  left: .85rem;
+  right: .85rem;
+  opacity: 1;
+}
+.nav-pill[aria-current="true"] {
+  color: var(--accent);
+  background: rgba(207, 169, 107, .13);
+  box-shadow: inset 0 0 0 1px rgba(207, 169, 107, .3);
+}
+.nav-pill[aria-current="true"] .nav-num { opacity: 1; }
+
+/* Reservations reads as the primary action */
+.nav-pill--book { color: var(--accent); }
+.nav-pill--book .nav-num { opacity: 1; }
+.nav-pill--book:hover,
+.nav-pill--book:focus-visible {
+  background: var(--accent);
+  color: #14151b;
+  box-shadow: 0 10px 24px -12px rgba(207, 169, 107, .8);
+}
+.nav-pill--book:hover .nav-num,
+.nav-pill--book:focus-visible .nav-num { color: #14151b; opacity: .8; }
+
+/* The language toggle keeps its original fixed top-corner styling from index.css */
+
+/* ---------- Page ---------- */
+.menu {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vh, 3rem) 1.25rem calc(3rem + env(safe-area-inset-bottom, 0px));
+  animation: rise .9s cubic-bezier(.2, .7, .2, 1) both;
+}
+.menu-section {
+  margin-bottom: clamp(2.75rem, 7vh, 4.25rem);
+  scroll-margin-top: 1.5rem;
+}
+
+/* ---------- Section heading ---------- */
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 0 0 1.5rem;
+}
+.sec-head::before,
+.sec-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+.sec-head::before { background: linear-gradient(90deg, transparent, var(--accent-soft)); }
+.sec-head::after  { background: linear-gradient(270deg, transparent, var(--accent-soft)); }
+
+.cat {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 5.6vw, 2.45rem);
+  letter-spacing: .03em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.cat::before {
+  content: attr(data-index);
+  padding-top: .5rem;
+  font-family: var(--font-body);
+  font-size: .6rem;
+  font-weight: 500;
+  letter-spacing: .22em;
+  color: var(--accent);
+}
+
+/* ---------- Works ---------- */
+.items {
+  display: grid;
+  gap: 1rem;
+}
+
+.item {
+  --pic: clamp(86px, 24vw, 112px);
+  display: grid;
+  grid-template-columns: var(--pic) minmax(0, 1fr);
+  grid-template-areas:
+    "pic body"
+    "price body";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(.9rem, 2.5vw, 1.3rem);
+  row-gap: .7rem;
+  padding: 1rem;
+  border-radius: 18px;
+  transition: border-color .35s, background .35s;
+}
+.item:hover { border-color: rgba(207, 169, 107, .34); }
+
+.item-pic {
+  grid-area: pic;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  overflow: hidden;
+  padding: 5px;
+  background: rgba(4, 5, 8, .28);
+  border: 1px solid var(--glass-border);
+}
+.item-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 1px;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+.item:hover .item-pic img { transform: scale(1.04); }
+.item-pic.no-img img { display: none; }
+
+.item-price {
+  grid-area: price;
+  align-self: start;
+  justify-self: stretch;
+  margin-top: .1rem;
+  padding-top: .5rem;
+  border-top: 1px solid rgba(207, 169, 107, .3);
+  text-align: center;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(.82rem, 2.7vw, .95rem);
+  letter-spacing: .04em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.item-price-O {
+  grid-area: price;
+  align-self: start;
+  justify-self: stretch;
+  margin-top: .1rem;
+  padding-top: .5rem;
+  border-top: 1px solid rgba(207, 169, 107, .3);
+  text-align: center;
+  color: rgb(214, 53, 41) ;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(.82rem, 2.7vw, .95rem);
+  letter-spacing: .04em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* Out of stock: dim the photo to gray */
+.item.is-soldout .item-pic img {
+  filter: grayscale(1) brightness(.55);
+  opacity: .75;
+}
+.item.is-soldout:hover .item-pic img { transform: none; }
+
+.item-body {
+  grid-area: body;
+  min-width: 0;
+  padding-top: .1rem;
+}
+.item-body h3 {
+  margin: 0;
+  padding-bottom: .7rem;
+  border-bottom: 1px solid rgba(242, 237, 227, .1);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.22rem, 3.6vw, 1.5rem);
+  line-height: 1.2;
+}
+.item-desc {
+  margin: .55rem 0 0;
+  font-size: .94rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ---------- Visit ---------- */
+.contact-card {
+  display: grid;
+  justify-items: center;
+  gap: .9rem;
+  padding: clamp(2rem, 6vw, 2.8rem) 1.5rem;
+  text-align: center;
+}
+.contact-card address {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4vw, 1.6rem);
+  line-height: 1.4;
+}
+.contact-card p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+.contact-card .cta { margin-top: .5rem; }
+/* Keep the Latin handle identical in fa and en: lock font, size, spacing,
+   order and direction so the global fa/rtl rules don't change this element. */
+.contact-card .cta-insta {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  flex-direction: row;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: "Karla", system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+.contact-card .cta-insta,
+.contact-card .cta-insta span {
+  letter-spacing: .18em !important;
+}
+/* Phone stays left-to-right in both languages so the + and digits never reorder. */
+.contact-card .cta-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  flex-direction: row;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: "Karla", system-ui, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: .1em !important;
+}
+.contact-card .phone-icon { width: 1.35em; height: 1.35em; flex: 0 0 auto; }
+
+/* ---------- Footer ---------- */
+.site-foot {
+  text-align: center;
+  padding-top: .5rem;
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.site-foot a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-soft);
+  padding-bottom: .2rem;
+  transition: color .25s, border-color .25s;
+}
+.site-foot a:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ---------- Section nav on small screens ---------- */
+@media (max-width: 720px) {
+  .nav-shell { width: 100%; }
+  .nav-text { font-size: .93rem; }
+  .nav-pill { padding: .56rem .7rem; }
+  .nav-list {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+}
+
+/* ---------- Larger screens ---------- */
+@media (min-width: 900px) {
+  .menu-head { padding-top: 5.5rem; }
+  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .item { --pic: 128px; padding: 1.15rem; }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 420px) {
+  .item { padding: .85rem; row-gap: .55rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- RTL ---------- */
+html[dir="rtl"] .sec-head::before { background: linear-gradient(270deg, transparent, var(--accent-soft)); }
+html[dir="rtl"] .sec-head::after  { background: linear-gradient(90deg, transparent, var(--accent-soft)); }
